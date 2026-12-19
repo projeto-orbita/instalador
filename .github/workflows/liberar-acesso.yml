@@ -6,13 +6,26 @@ name: Liberar acesso
 on:
   issues:
     types: [labeled]
+  issue_comment:
+    types: [created]
 permissions:
   issues: write
 jobs:
   liberar:
-    if: github.event.label.name == 'liberar' && startsWith(github.event.issue.title, 'Pedido de acesso')
+    if: >-
+      startsWith(github.event.issue.title, 'Pedido de acesso') && (
+        (github.event_name == 'issues' && github.event.label.name == 'liberar') ||
+        (github.event_name == 'issue_comment' && contains(fromJSON('["liberar","Liberar","LIBERAR","liberar.","Liberado","liberado"]'), github.event.comment.body)))
     runs-on: ubuntu-latest
     steps:
+      - name: Conferir quem aprovou (só o dono)
+        if: github.event_name == 'issue_comment'
+        env:
+          GH_TOKEN: ${{ secrets.ORBITA_ADMIN_TOKEN }}
+          QUEM: ${{ github.event.comment.user.login }}
+        run: |
+          P=$(gh api "repos/projeto-orbita/orbita/collaborators/$QUEM/permission" --jq .permission)
+          [ "$P" = "admin" ] || { echo "Só o dono pode liberar."; exit 1; }
       - name: Convidar o autor do pedido (somente leitura)
         env:
           GH_TOKEN: ${{ secrets.ORBITA_ADMIN_TOKEN }}
@@ -27,7 +40,7 @@ jobs:
           gh issue close "$NUM" -R "$GITHUB_REPOSITORY"
           gh issue lock "$NUM" -R "$GITHUB_REPOSITORY" || true
   remover:
-    if: github.event.label.name == 'remover'
+    if: github.event_name == 'issues' && github.event.label.name == 'remover'
     runs-on: ubuntu-latest
     steps:
       - name: Tirar o acesso do autor do pedido
@@ -39,7 +52,7 @@ jobs:
           for id in $(gh api "repos/projeto-orbita/orbita/invitations" --jq ".[] | select(.invitee.login==\"$USUARIO\") | .id"); do gh api -X DELETE "repos/projeto-orbita/orbita/invitations/$id"; done
   conferir:
     # Teste da chave: rótulo "conferir-chave" num pedido. Só lê; não libera ninguém.
-    if: github.event.label.name == 'conferir-chave'
+    if: github.event_name == 'issues' && github.event.label.name == 'conferir-chave'
     runs-on: ubuntu-latest
     steps:
       - name: Conferir a chave

@@ -39,7 +39,7 @@ if ! acesso; then
 
 Usuário do GitHub: **$USUARIO**
 
-Para liberar, adicione o rótulo **liberar** a este pedido." >/dev/null && ok "Pedido de acesso enviado (usuário $USUARIO)" || { aviso "Não consegui enviar o pedido. Rode de novo."; exit 1; }
+Para liberar, comente **liberar** neste pedido (ou adicione o rótulo liberar)." >/dev/null && ok "Pedido de acesso enviado (usuário $USUARIO)" || { aviso "Não consegui enviar o pedido. Rode de novo."; exit 1; }
   else ok "Seu pedido de acesso já está enviado (usuário $USUARIO)"; fi
   echo "    Aguardando a aprovação da sua licença. Assim que for aprovada, a instalação continua sozinha."
   echo "    (Se precisar fechar, rode o mesmo comando depois: ele continua de onde parou.)"

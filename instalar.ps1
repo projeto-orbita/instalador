@@ -78,7 +78,7 @@ function Install-ProjetoOrbita {
   if (-not (TemAcesso)) {
     $abertos = (gh issue list -R "$Org/instalador" --author $Usuario --state open --json number 2>$null | Out-String) | ConvertFrom-Json
     if (@($abertos).Count -eq 0 -or -not $abertos) {
-      $corpo = "Pedido de licença do Projeto Órbita.`n`nUsuário do GitHub: **$Usuario**`n`nPara liberar, adicione o rótulo **liberar** a este pedido."
+      $corpo = "Pedido de licença do Projeto Órbita.`n`nUsuário do GitHub: **$Usuario**`n`nPara liberar, comente **liberar** neste pedido (ou adicione o rótulo liberar)."
       gh issue create -R "$Org/instalador" --title "Pedido de acesso: $Usuario" --body $corpo 2>$null | Out-Null
       if ($LASTEXITCODE -eq 0) { Ok "Pedido de acesso enviado (usuário $Usuario)" } else { Aviso "Não consegui enviar o pedido. Rode o comando de novo." ; return }
     } else { Ok "Seu pedido de acesso já está enviado (usuário $Usuario)" }
