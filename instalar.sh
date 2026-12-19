@@ -2,7 +2,7 @@
 # Instalador do Projeto Órbita (Mac)
 # Uso (Terminal): curl -fsSL https://raw.githubusercontent.com/projeto-orbita/instalador/main/instalar.sh | bash
 # Rodar de novo atualiza. Não apaga nada da sua agência.
-ORG="projeto-orbita"; REPO="orbita"; SUPORTE="5534998384906"
+ORG="projeto-orbita"; REPO="orbita"
 URL="https://raw.githubusercontent.com/$ORG/instalador/main/instalar.sh"
 FONTE="$HOME/.projeto-orbita/fonte"; COFRE="$HOME/Documents/Projeto-Orbita"; MIDIA="$HOME/Documents/Projeto-Orbita-Midia"
 titulo(){ printf "\n\033[36m==  %s\033[0m\n" "$1"; }; ok(){ printf "    \033[32mok\033[0m  %s\n" "$1"; }; aviso(){ printf "    \033[33m!\033[0m   %s\n" "$1"; }
@@ -34,16 +34,16 @@ aceitar(){ for id in $(gh api user/repository_invitations --jq ".[] | select(.re
 acesso(){ gh api "repos/$ORG/$REPO" --silent >/dev/null 2>&1; }
 aceitar
 if ! acesso; then
-  MSG="Olá! Comprei o Projeto Órbita e quero liberar meu acesso. Meu usuário do GitHub é: $USUARIO"
-  printf "%s" "$MSG" | pbcopy
-  echo "    Sua licença ainda não está liberada. Vou abrir o WhatsApp do suporte com a mensagem pronta (também copiada):"
-  echo "    $MSG"
-  open "https://wa.me/$SUPORTE?text=$("$PY" -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$MSG")"
-  until acesso; do
-    read -r -p "    Quando o suporte confirmar, aperte Enter (ou digite S para sair): " r </dev/tty
-    case "$r" in [sS]*) echo "    Quando for liberado, rode o mesmo comando de novo."; exit 0;; esac
-    aceitar; acesso || aviso "Ainda não liberado. Confira se o usuário enviado foi '$USUARIO'."
-  done
+  if [ -z "$(gh issue list -R "$ORG/instalador" --author "$USUARIO" --state open --json number --jq '.[].number' 2>/dev/null)" ]; then
+    gh issue create -R "$ORG/instalador" --title "Pedido de acesso: $USUARIO" --body "Pedido de licença do Projeto Órbita.
+
+Usuário do GitHub: **$USUARIO**
+
+Para liberar, adicione o rótulo **liberar** a este pedido." >/dev/null && ok "Pedido de acesso enviado (usuário $USUARIO)" || { aviso "Não consegui enviar o pedido. Rode de novo."; exit 1; }
+  else ok "Seu pedido de acesso já está enviado (usuário $USUARIO)"; fi
+  echo "    Aguardando a aprovação da sua licença. Assim que for aprovada, a instalação continua sozinha."
+  echo "    (Se precisar fechar, rode o mesmo comando depois: ele continua de onde parou.)"
+  n=0; until acesso; do sleep 20; aceitar; printf "."; n=$((n+1)); [ $n -ge 720 ] && { echo; aviso "Ainda aguardando. Rode mais tarde."; exit 0; }; done; echo
 fi
 ok "Licença liberada"
 

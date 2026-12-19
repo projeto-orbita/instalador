@@ -55,12 +55,11 @@ Na etapa 2, o instalador mostra um **código de 8 letras** e abre o navegador:
 
 Na etapa 3, o instalador confere se a sua licença já está liberada.
 
-Se ainda não estiver:
-1. O WhatsApp do suporte abre com uma mensagem pronta contendo o seu usuário do GitHub. **Envie a mensagem.**
-2. Aguarde a confirmação do suporte (a liberação é feita pelo time do Projeto Órbita).
-3. Quando receber o "liberado", volte ao terminal e aperte **Enter**. O instalador aceita o convite sozinho e segue.
+Se ainda não estiver, ele **envia sozinho o seu pedido de acesso** (com o seu usuário do GitHub) para o time do Projeto Órbita e mostra **"Aguardando a aprovação da sua licença"**.
 
-Se precisar sair e voltar depois, digite **S**. Quando quiser continuar, cole o mesmo comando do Passo 2.
+1. Deixe a janela aberta.
+2. Assim que a licença for aprovada, o instalador aceita o acesso e **continua sozinho** (em até 1 minuto). Você também recebe um e-mail do GitHub avisando.
+3. Se precisar fechar, cole o mesmo comando do Passo 2 depois: ele continua de onde parou.
 
 ## Passo 5. Deixe terminar
 
@@ -124,7 +123,7 @@ Quando sair uma versão nova, clique no atalho **Atualizar Projeto Órbita**. El
 |---|---|
 | "irm não é reconhecido" | Você está no Prompt de Comando, não no PowerShell. Digite `powershell`, Enter, e cole de novo. |
 | O Windows bloqueou o script | Cole antes: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e confirme com S. |
-| "Ainda não liberado" | Confira com o suporte se o usuário enviado é o mesmo que aparece no terminal. |
+| "Aguardando a aprovação" demorou | A aprovação é feita pelo time do Projeto Órbita. Fale com o suporte informando o seu usuário do GitHub. |
 | `claude` não é reconhecido | Feche e abra o terminal (ou reinicie o computador) e clique no atalho de novo. |
 | O Obsidian não mostra os painéis | Ligue o plugin principal **Bases** (Passo 6). |
 | Vídeos não processam | Reinicie o computador depois da instalação (o FFmpeg só aparece depois). |
@@ -132,4 +131,4 @@ Quando sair uma versão nova, clique no atalho **Atualizar Projeto Órbita**. El
 
 ## Suporte
 
-Fale com o suporte pelo WhatsApp informado na sua compra, sempre com o seu usuário do GitHub.
+Fale com o suporte pelo contato informado na sua compra, sempre com o seu usuário do GitHub.

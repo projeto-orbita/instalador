@@ -6,7 +6,6 @@ function Install-ProjetoOrbita {
   # ===== Configuração do vendedor (troque aqui se mudar) =====
   $Org        = "projeto-orbita"          # organização no GitHub
   $Repo       = "orbita"                  # repositório privado do produto
-  $Suporte    = "5534998384906"           # WhatsApp do suporte (DDI + DDD + número, só dígitos)
   $UrlInstal  = "https://raw.githubusercontent.com/$Org/instalador/main/instalar.ps1"
   # ===========================================================
   $ErrorActionPreference = "Continue"
@@ -77,19 +76,24 @@ function Install-ProjetoOrbita {
   function TemAcesso { gh api "repos/$Org/$Repo" --silent 2>$null; return ($LASTEXITCODE -eq 0) }
   AceitarConvite
   if (-not (TemAcesso)) {
-    $msg = "Olá! Comprei o Projeto Órbita e quero liberar meu acesso. Meu usuário do GitHub é: $Usuario"
-    try { Set-Clipboard -Value $msg } catch {}
+    $abertos = (gh issue list -R "$Org/instalador" --author $Usuario --state open --json number 2>$null | Out-String) | ConvertFrom-Json
+    if (@($abertos).Count -eq 0 -or -not $abertos) {
+      $corpo = "Pedido de licença do Projeto Órbita.`n`nUsuário do GitHub: **$Usuario**`n`nPara liberar, adicione o rótulo **liberar** a este pedido."
+      gh issue create -R "$Org/instalador" --title "Pedido de acesso: $Usuario" --body $corpo 2>$null | Out-Null
+      if ($LASTEXITCODE -eq 0) { Ok "Pedido de acesso enviado (usuário $Usuario)" } else { Aviso "Não consegui enviar o pedido. Rode o comando de novo." ; return }
+    } else { Ok "Seu pedido de acesso já está enviado (usuário $Usuario)" }
     Write-Host ""
-    Write-Host "    Sua licença ainda não está liberada." -ForegroundColor Yellow
-    Write-Host "    Vou abrir o WhatsApp do suporte com a mensagem pronta (também está copiada):"
-    Write-Host "    $msg"
-    Start-Process ("https://wa.me/$Suporte" + "?text=" + [uri]::EscapeDataString($msg))
+    Write-Host "    Aguardando a aprovação da sua licença." -ForegroundColor Yellow
+    Write-Host "    Assim que for aprovada, a instalação continua sozinha. Pode deixar esta janela aberta."
+    Write-Host "    (Se precisar fechar, cole o mesmo comando depois: ele continua de onde parou.)"
+    $inicio = Get-Date
     while (-not (TemAcesso)) {
-      $r = Read-Host "    Quando o suporte confirmar a liberação, aperte Enter (ou digite S para sair e voltar depois)"
-      if ($r -match "^[sS]") { Write-Host "    Tudo bem. Quando for liberado, cole o mesmo comando de novo."; return }
+      Start-Sleep -Seconds 20
       AceitarConvite
-      if (-not (TemAcesso)) { Aviso "Ainda não liberado. Confira com o suporte se o usuário enviado foi '$Usuario'." }
+      Write-Host -NoNewline "."
+      if (((Get-Date) - $inicio).TotalHours -ge 4) { Write-Host ""; Aviso "Ainda aguardando. Feche e cole o comando mais tarde."; return }
     }
+    Write-Host ""
   }
   Ok "Licença liberada"
 
