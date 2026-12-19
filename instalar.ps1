@@ -1,0 +1,169 @@
+# Instalador do Projeto Órbita (Windows 10/11)
+# Uso (PowerShell): irm https://raw.githubusercontent.com/projeto-orbita/instalador/main/instalar.ps1 | iex
+# Rodar de novo atualiza. Não apaga nada da sua agência.
+
+function Install-ProjetoOrbita {
+  # ===== Configuração do vendedor (troque aqui se mudar) =====
+  $Org        = "projeto-orbita"          # organização no GitHub
+  $Repo       = "orbita"                  # repositório privado do produto
+  $Suporte    = "5534998384906"           # WhatsApp do suporte (DDI + DDD + número, só dígitos)
+  $UrlInstal  = "https://raw.githubusercontent.com/$Org/instalador/main/instalar.ps1"
+  # ===========================================================
+  $ErrorActionPreference = "Continue"
+  $Docs  = [Environment]::GetFolderPath("MyDocuments")
+  $Fonte = Join-Path $HOME ".projeto-orbita\fonte"
+  $Cofre = Join-Path $Docs "Projeto-Orbita"
+  $Midia = Join-Path $Docs "Projeto-Orbita-Midia"
+
+  function Titulo($t) { Write-Host ""; Write-Host "==  $t" -ForegroundColor Cyan }
+  function Ok($t)     { Write-Host "    ok  $t" -ForegroundColor Green }
+  function Aviso($t)  { Write-Host "    !   $t" -ForegroundColor Yellow }
+  function Tem($c)    { [bool](Get-Command $c -ErrorAction SilentlyContinue) }
+  function AtualizarPath { $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";" + (Join-Path $HOME ".local\bin") }
+  function InstalarPacote($id, $nome) {
+    Write-Host "    instalando $nome..."
+    winget install -e --id $id --silent --accept-source-agreements --accept-package-agreements | Out-Null
+    AtualizarPath
+  }
+
+  Clear-Host
+  Write-Host ""
+  Write-Host "   +-------------------------------------------+" -ForegroundColor Cyan
+  Write-Host "   |                                           |" -ForegroundColor Cyan
+  Write-Host "   |   Seja bem-vindo ao Projeto Órbita        |" -ForegroundColor Cyan
+  Write-Host "   |   Instalação (cerca de 15 minutos)        |" -ForegroundColor Cyan
+  Write-Host "   |                                           |" -ForegroundColor Cyan
+  Write-Host "   +-------------------------------------------+" -ForegroundColor Cyan
+
+  # 1. Ferramentas
+  Titulo "1/6  Ferramentas do computador"
+  if (-not (Tem "winget")) {
+    Aviso "O Windows não tem o 'winget'. Instale o 'Instalador de Aplicativo' pela Microsoft Store e rode este comando de novo."
+    Start-Process "ms-windows-store://pdp/?productid=9NBLGGH4NNS1"; return
+  }
+  AtualizarPath
+  if (-not (Tem "git"))    { InstalarPacote "Git.Git" "Git" }                 ; if (Tem "git")    { Ok "Git" }
+  if (-not (Tem "gh"))     { InstalarPacote "GitHub.cli" "GitHub CLI" }       ; if (Tem "gh")     { Ok "GitHub CLI" }
+  if (-not (Tem "py"))     { InstalarPacote "Python.Python.3.12" "Python" }   ; if (Tem "py")     { Ok "Python" }
+  if (-not (Tem "ffmpeg")) { InstalarPacote "Gyan.FFmpeg" "FFmpeg (vídeo)" }  ; if (Tem "ffmpeg") { Ok "FFmpeg" } else { Aviso "FFmpeg aparece depois de reiniciar o computador." }
+  if (-not (Tem "claude")) { InstalarPacote "Anthropic.ClaudeCode" "Claude Code" } ; if (Tem "claude") { Ok "Claude Code" }
+  $obs = Join-Path $env:LOCALAPPDATA "Programs\Obsidian\Obsidian.exe"
+  if (-not (Test-Path $obs)) { InstalarPacote "Obsidian.Obsidian" "Obsidian" } ; if (Test-Path $obs) { Ok "Obsidian" }
+  $appClaude = Join-Path $env:LOCALAPPDATA "AnthropicClaude"
+  if (-not (Test-Path $appClaude)) {
+    InstalarPacote "Anthropic.Claude" "app do Claude"
+    if (-not (Test-Path $appClaude)) { Aviso "Se o app do Claude não instalou, baixe em claude.ai/download (opcional: o atalho do Projeto Órbita já funciona sem ele)." }
+  } else { Ok "app do Claude" }
+  foreach ($c in "git","gh","py") { if (-not (Tem $c)) { Aviso "Não encontrei '$c'. Feche esta janela, abra o PowerShell de novo e cole o mesmo comando."; return } }
+
+  # 2. GitHub
+  Titulo "2/6  Entrar no GitHub"
+  gh auth status 2>$null | Out-Null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "    Vai abrir o navegador. Copie o código que aparecer aqui, cole no GitHub e autorize."
+    gh auth login --hostname github.com --git-protocol https --web
+  }
+  gh auth setup-git 2>$null | Out-Null
+  $Usuario = (gh api user --jq .login 2>$null)
+  if (-not $Usuario) { Aviso "Não consegui entrar no GitHub. Rode o comando de novo."; return }
+  Ok "GitHub: $Usuario"
+
+  # 3. Licença (acesso ao repositório)
+  Titulo "3/6  Licença do Projeto Órbita"
+  function AceitarConvite {
+    $lista = (gh api user/repository_invitations 2>$null | Out-String) | ConvertFrom-Json
+    foreach ($i in @($lista)) { if ($i.repository.full_name -eq "$Org/$Repo") { gh api -X PATCH "user/repository_invitations/$($i.id)" 2>$null | Out-Null; Ok "Convite aceito" } }
+  }
+  function TemAcesso { gh api "repos/$Org/$Repo" --silent 2>$null; return ($LASTEXITCODE -eq 0) }
+  AceitarConvite
+  if (-not (TemAcesso)) {
+    $msg = "Olá! Comprei o Projeto Órbita e quero liberar meu acesso. Meu usuário do GitHub é: $Usuario"
+    try { Set-Clipboard -Value $msg } catch {}
+    Write-Host ""
+    Write-Host "    Sua licença ainda não está liberada." -ForegroundColor Yellow
+    Write-Host "    Vou abrir o WhatsApp do suporte com a mensagem pronta (também está copiada):"
+    Write-Host "    $msg"
+    Start-Process ("https://wa.me/$Suporte" + "?text=" + [uri]::EscapeDataString($msg))
+    while (-not (TemAcesso)) {
+      $r = Read-Host "    Quando o suporte confirmar a liberação, aperte Enter (ou digite S para sair e voltar depois)"
+      if ($r -match "^[sS]") { Write-Host "    Tudo bem. Quando for liberado, cole o mesmo comando de novo."; return }
+      AceitarConvite
+      if (-not (TemAcesso)) { Aviso "Ainda não liberado. Confira com o suporte se o usuário enviado foi '$Usuario'." }
+    }
+  }
+  Ok "Licença liberada"
+
+  # 4. Baixar ou atualizar
+  Titulo "4/6  Baixando o Projeto Órbita"
+  if (Test-Path (Join-Path $Fonte ".git")) {
+    git -C $Fonte pull --ff-only
+  } else {
+    New-Item -ItemType Directory -Force -Path (Split-Path $Fonte) | Out-Null
+    git clone "https://github.com/$Org/$Repo.git" $Fonte
+  }
+  if (-not (Test-Path (Join-Path $Fonte "Projeto-Orbita\CLAUDE.md"))) { Aviso "O download não terminou. Confira a internet e rode de novo."; return }
+  $novo = -not (Test-Path (Join-Path $Cofre "CLAUDE.md"))
+  if ($novo) {
+    New-Item -ItemType Directory -Force -Path $Cofre | Out-Null
+    Copy-Item (Join-Path $Fonte "Projeto-Orbita\*") $Cofre -Recurse -Force
+    Ok "Cofre criado em $Cofre"
+  } else {
+    py (Join-Path $Fonte "Projeto-Orbita\instalacao\atualizar.py") (Join-Path $Fonte "Projeto-Orbita") $Cofre
+    Ok "Cofre atualizado (seus clientes, cérebro e tarefas foram preservados)"
+  }
+  if (-not (Test-Path (Join-Path $Midia "_modelo"))) { New-Item -ItemType Directory -Force -Path $Midia | Out-Null; Copy-Item (Join-Path $Fonte "Projeto-Orbita-Midia\*") $Midia -Recurse -Force; Ok "Pasta de mídia criada em $Midia" }
+
+  # 5. Componentes (Python, navegador dos posts, transcrição)
+  Titulo "5/6  Componentes (pode demorar alguns minutos)"
+  py -m pip install --upgrade pip --quiet
+  py -m pip install playwright faster-whisper pillow pyyaml --quiet
+  py -m playwright install chromium
+  py (Join-Path $Cofre "instalacao\sincronizar.py")
+  Ok "Agentes, skills e permissões prontos"
+
+  # 6. Obsidian e atalhos
+  Titulo "6/6  Obsidian e atalhos"
+  $cfgDir = Join-Path $env:APPDATA "obsidian"; $cfg = Join-Path $cfgDir "obsidian.json"
+  if (Get-Process -Name "Obsidian" -ErrorAction SilentlyContinue) {
+    Aviso "O Obsidian está aberto: feche e, no próximo passo, use 'Abrir pasta como cofre' > Documentos\Projeto-Orbita."
+  } else {
+    try {
+      New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
+      $dados = if (Test-Path $cfg) { Get-Content $cfg -Raw | ConvertFrom-Json } else { [pscustomobject]@{ vaults = [pscustomobject]@{} } }
+      if (-not $dados.vaults) { $dados | Add-Member -NotePropertyName vaults -NotePropertyValue ([pscustomobject]@{}) -Force }
+      $ja = $false; foreach ($p in $dados.vaults.PSObject.Properties) { if ($p.Value.path -eq $Cofre) { $ja = $true } }
+      if (-not $ja) {
+        $id = -join ((48..57) + (97..102) | Get-Random -Count 16 | ForEach-Object { [char]$_ })
+        $ts = [DateTimeOffset]::Now.ToUnixTimeMilliseconds()
+        $dados.vaults | Add-Member -NotePropertyName $id -NotePropertyValue ([pscustomobject]@{ path = $Cofre; ts = $ts; open = $true })
+        [IO.File]::WriteAllText($cfg, ($dados | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding $false))
+      }
+      Ok "Cofre registrado no Obsidian"
+    } catch { Aviso "Não deu para registrar o cofre sozinho; no Obsidian use 'Abrir pasta como cofre' > Documentos\Projeto-Orbita." }
+  }
+  $ws = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath("Desktop")
+  $a = $ws.CreateShortcut((Join-Path $desk "Projeto Órbita.lnk"))
+  $a.TargetPath = "powershell.exe"; $a.Arguments = "-NoExit -Command `"Set-Location '$Cofre'; claude`""; $a.WorkingDirectory = $Cofre
+  $a.Description = "Abrir o Maestro do Projeto Órbita"; $a.Save()
+  $b = $ws.CreateShortcut((Join-Path $desk "Atualizar Projeto Órbita.lnk"))
+  $b.TargetPath = "powershell.exe"; $b.Arguments = "-NoExit -ExecutionPolicy Bypass -Command `"irm $UrlInstal | iex`""
+  $b.Description = "Baixar a versão mais nova do Projeto Órbita"; $b.Save()
+  Ok "Atalhos 'Projeto Órbita' e 'Atualizar Projeto Órbita' na área de trabalho"
+  if (Test-Path $obs) { Start-Process ("obsidian://open?path=" + [uri]::EscapeDataString($Cofre)) }
+
+  Write-Host ""
+  Write-Host "   +-------------------------------------------+" -ForegroundColor Green
+  Write-Host "   |   Projeto Órbita instalado.               |" -ForegroundColor Green
+  Write-Host "   +-------------------------------------------+" -ForegroundColor Green
+  Write-Host ""
+  Write-Host "   Próximos passos:"
+  Write-Host "   1. Obsidian: o cofre Projeto-Orbita abre na página 'Comece aqui'."
+  Write-Host "      Em Configurações > Plugins principais, deixe 'Bases' ligado."
+  Write-Host "   2. Clique no atalho 'Projeto Órbita' da área de trabalho."
+  Write-Host "      Na primeira vez, faça login no Claude e confirme que confia na pasta."
+  Write-Host "      Aparece 'Seja bem-vindo ao Projeto Órbita'. Diga oi ao Maestro."
+  Write-Host "      (No app do Claude: aba Code > abrir a pasta Documentos\Projeto-Orbita.)"
+  Write-Host "   3. Para atualizar no futuro: atalho 'Atualizar Projeto Órbita'."
+  Write-Host ""
+}
+Install-ProjetoOrbita
