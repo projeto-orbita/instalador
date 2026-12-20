@@ -77,24 +77,15 @@ function Install-ProjetoOrbita {
   function TemAcesso { gh api "repos/$Org/$Repo" --silent 2>$null; return ($LASTEXITCODE -eq 0) }
   AceitarConvite
   if (-not (TemAcesso)) {
-    Write-Host ""
-    Write-Host "    Para liberar a sua licença, digite o e-mail que você usou na compra." -ForegroundColor Yellow
-    $email = (Read-Host "    E-mail da compra").Trim().ToLower()
-    while ($email -notmatch "^[^@\s]+@[^@\s]+\.[^@\s]+$") { $email = (Read-Host "    Digite um e-mail válido").Trim().ToLower() }
-    $sha = [System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($email))
-    $codigo = (-join ($sha | ForEach-Object { $_.ToString("x2") })).Substring(0,16)
-    $corpo = "Pedido de licença do Projeto Órbita.`n`nUsuário do GitHub: **$Usuario**`n`nCódigo da compra: ``$codigo```n`nA liberação é automática quando a compra é confirmada. Liberação manual: comente **liberar** neste pedido."
-    $abertos = @((gh issue list -R "$Org/instalador" --author $Usuario --state open --json number 2>$null | Out-String) | ConvertFrom-Json)
-    if ($abertos.Count -gt 0 -and $abertos[0].number) {
-      gh issue edit $abertos[0].number -R "$Org/instalador" --body $corpo 2>$null | Out-Null
-      Ok "Pedido de acesso atualizado (usuário $Usuario)"
-    } else {
+    $abertos = (gh issue list -R "$Org/instalador" --author $Usuario --state open --json number 2>$null | Out-String) | ConvertFrom-Json
+    if (@($abertos).Count -eq 0 -or -not $abertos) {
+      $corpo = "Pedido de licença do Projeto Órbita.`n`nUsuário do GitHub: **$Usuario**`n`nPara liberar, comente **liberar** neste pedido (ou adicione o rótulo liberar)."
       gh issue create -R "$Org/instalador" --title "Pedido de acesso: $Usuario" --body $corpo 2>$null | Out-Null
       if ($LASTEXITCODE -eq 0) { Ok "Pedido de acesso enviado (usuário $Usuario)" } else { Aviso "Não consegui enviar o pedido. Rode o comando de novo." ; return }
-    }
+    } else { Ok "Seu pedido de acesso já está enviado (usuário $Usuario)" }
     Write-Host ""
     Write-Host "    Aguardando a aprovação da sua licença." -ForegroundColor Yellow
-    Write-Host "    Assim que a compra for confirmada, a liberação é automática e a instalação continua sozinha. Pode deixar esta janela aberta."
+    Write-Host "    Assim que for aprovada, a instalação continua sozinha. Pode deixar esta janela aberta."
     Write-Host "    (Se precisar fechar, cole o mesmo comando depois: ele continua de onde parou.)"
     $inicio = Get-Date
     while (-not (TemAcesso)) {
