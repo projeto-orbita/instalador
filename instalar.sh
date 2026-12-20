@@ -16,7 +16,7 @@ if ! tem brew; then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty
   eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
 fi
-for f in git gh python@3.12 ffmpeg; do brew list "$f" >/dev/null 2>&1 || brew install "$f"; done
+for f in git gh python@3.12 ffmpeg node; do brew list "$f" >/dev/null 2>&1 || brew install "$f"; done
 [ -d "/Applications/Obsidian.app" ] || brew install --cask obsidian
 [ -d "/Applications/Claude.app" ] || brew install --cask claude || aviso "Baixe o app do Claude em claude.ai/download (opcional)."
 tem claude || brew install --cask claude-code

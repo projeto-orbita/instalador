@@ -45,6 +45,7 @@ function Install-ProjetoOrbita {
   if (-not (Tem "gh"))     { InstalarPacote "GitHub.cli" "GitHub CLI" }       ; if (Tem "gh")     { Ok "GitHub CLI" }
   if (-not (Tem "py"))     { InstalarPacote "Python.Python.3.12" "Python" }   ; if (Tem "py")     { Ok "Python" }
   if (-not (Tem "ffmpeg")) { InstalarPacote "Gyan.FFmpeg" "FFmpeg (vídeo)" }  ; if (Tem "ffmpeg") { Ok "FFmpeg" } else { Aviso "FFmpeg aparece depois de reiniciar o computador." }
+  if (-not (Tem "node"))   { InstalarPacote "OpenJS.NodeJS.LTS" "Node.js" }   ; if (Tem "node")   { Ok "Node.js" }
   if (-not (Tem "claude")) { InstalarPacote "Anthropic.ClaudeCode" "Claude Code" } ; if (Tem "claude") { Ok "Claude Code" }
   $obs = Join-Path $env:LOCALAPPDATA "Programs\Obsidian\Obsidian.exe"
   if (-not (Test-Path $obs)) { InstalarPacote "Obsidian.Obsidian" "Obsidian" } ; if (Test-Path $obs) { Ok "Obsidian" }
