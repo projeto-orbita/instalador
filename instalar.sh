@@ -77,6 +77,8 @@ PY
 ok "Cofre registrado no Obsidian"; fi
 cat > "$HOME/Desktop/Projeto Órbita.command" <<EOF
 #!/bin/bash
+printf '\\033]0;Projeto Órbita\\007'; clear
+printf "\\n\\033[36m   ◉  PROJETO ÓRBITA\\033[0m\\n   O Maestro e a equipe estão prontos. Diga oi para começar.\\n\\n"
 cd "$COFRE" && claude
 EOF
 cat > "$HOME/Desktop/Atualizar Projeto Órbita.command" <<EOF

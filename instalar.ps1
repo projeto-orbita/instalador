@@ -148,7 +148,7 @@ function Install-ProjetoOrbita {
   }
   $ws = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath("Desktop")
   $a = $ws.CreateShortcut((Join-Path $desk "Projeto Órbita.lnk"))
-  $a.TargetPath = "powershell.exe"; $a.Arguments = "-NoExit -Command `"Set-Location '$Cofre'; claude`""; $a.WorkingDirectory = $Cofre
+  $a.TargetPath = "powershell.exe"; $a.Arguments = "-NoExit -ExecutionPolicy Bypass -File `"$Cofre\instalacao\abrir-orbita.ps1`""; $a.WorkingDirectory = $Cofre
   $a.Description = "Abrir o Maestro do Projeto Órbita"; $a.Save()
   $b = $ws.CreateShortcut((Join-Path $desk "Atualizar Projeto Órbita.lnk"))
   $b.TargetPath = "powershell.exe"; $b.Arguments = "-NoExit -ExecutionPolicy Bypass -Command `"irm $UrlInstal | iex`""
