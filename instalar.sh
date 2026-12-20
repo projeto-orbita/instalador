@@ -34,13 +34,19 @@ aceitar(){ for id in $(gh api user/repository_invitations --jq ".[] | select(.re
 acesso(){ gh api "repos/$ORG/$REPO" --silent >/dev/null 2>&1; }
 aceitar
 if ! acesso; then
-  if [ -z "$(gh issue list -R "$ORG/instalador" --author "$USUARIO" --state open --json number --jq '.[].number' 2>/dev/null)" ]; then
-    gh issue create -R "$ORG/instalador" --title "Pedido de acesso: $USUARIO" --body "Pedido de licença do Projeto Órbita.
+  echo "    Para liberar a sua licença, digite o e-mail que você usou na compra."
+  EMAIL=""; until printf "%s" "$EMAIL" | grep -Eq '^[^@ ]+@[^@ ]+\.[^@ ]+$'; do read -r -p "    E-mail da compra: " EMAIL </dev/tty; EMAIL="$(printf "%s" "$EMAIL" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"; done
+  CODIGO="$(printf "%s" "$EMAIL" | shasum -a 256 | cut -c1-16)"
+  CORPO="Pedido de licença do Projeto Órbita.
 
 Usuário do GitHub: **$USUARIO**
 
-Para liberar, comente **liberar** neste pedido (ou adicione o rótulo liberar)." >/dev/null && ok "Pedido de acesso enviado (usuário $USUARIO)" || { aviso "Não consegui enviar o pedido. Rode de novo."; exit 1; }
-  else ok "Seu pedido de acesso já está enviado (usuário $USUARIO)"; fi
+Código da compra: \`$CODIGO\`
+
+A liberação é automática quando a compra é confirmada. Liberação manual: comente **liberar** neste pedido."
+  NUM="$(gh issue list -R "$ORG/instalador" --author "$USUARIO" --state open --json number --jq '.[0].number' 2>/dev/null)"
+  if [ -n "$NUM" ]; then gh issue edit "$NUM" -R "$ORG/instalador" --body "$CORPO" >/dev/null && ok "Pedido de acesso atualizado (usuário $USUARIO)"
+  else gh issue create -R "$ORG/instalador" --title "Pedido de acesso: $USUARIO" --body "$CORPO" >/dev/null && ok "Pedido de acesso enviado (usuário $USUARIO)" || { aviso "Não consegui enviar o pedido. Rode de novo."; exit 1; }; fi
   echo "    Aguardando a aprovação da sua licença. Assim que for aprovada, a instalação continua sozinha."
   echo "    (Se precisar fechar, rode o mesmo comando depois: ele continua de onde parou.)"
   n=0; until acesso; do sleep 20; aceitar; printf "."; n=$((n+1)); [ $n -ge 720 ] && { echo; aviso "Ainda aguardando. Rode mais tarde."; exit 0; }; done; echo

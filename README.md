@@ -53,13 +53,13 @@ Na etapa 2, o instalador mostra um **código de 8 letras** e abre o navegador:
 
 ## Passo 4. Liberar a sua licença
 
-Na etapa 3, o instalador confere se a sua licença já está liberada.
+Na etapa 3, o instalador confere se a sua licença já está liberada. Se ainda não estiver:
 
-Se ainda não estiver, ele **envia sozinho o seu pedido de acesso** (com o seu usuário do GitHub) para o time do Projeto Órbita e mostra **"Aguardando a aprovação da sua licença"**.
+1. Ele pede o **e-mail que você usou na compra**. Digite e aperte Enter.
+2. Ele envia o pedido de acesso sozinho e mostra **"Aguardando a aprovação da sua licença"**.
+3. Assim que a compra é confirmada pela plataforma de pagamento, a liberação é **automática** e a instalação continua sozinha (em poucos minutos). Você também recebe um e-mail do GitHub.
 
-1. Deixe a janela aberta.
-2. Assim que a licença for aprovada, o instalador aceita o acesso e **continua sozinho** (em até 1 minuto). Você também recebe um e-mail do GitHub avisando.
-3. Se precisar fechar, cole o mesmo comando do Passo 2 depois: ele continua de onde parou.
+Se o pagamento ainda estiver sendo processado (boleto ou Pix agendado), pode fechar e colar o mesmo comando depois: ele continua de onde parou. Se digitou o e-mail errado, rode o comando de novo e digite o certo.
 
 ## Passo 5. Deixe terminar
 
