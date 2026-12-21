@@ -74,21 +74,30 @@ if [ "$(uname -m)" = "x86_64" ]; then
   xcode-select -p >/dev/null 2>&1 || { xcode-select --install 2>/dev/null; aviso "Clique em Instalar na janela das ferramentas de linha de comando. Quando terminar, cole o comando de novo."; exit 1; }
   T="$(mktemp -d)"
   if ! "$BIN/gh" --version >/dev/null 2>&1; then
-    V="$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -1)"
-    curl -fsSL -o "$T/gh.zip" "https://github.com/cli/cli/releases/download/v$V/gh_${V}_macOS_amd64.zip" && unzip -oq "$T/gh.zip" -d "$T/gh" && cp "$T"/gh/gh_*/bin/gh "$BIN/" && chmod +x "$BIN/gh"
+    # versão pela página de "latest" (sem usar a API do GitHub, que limita pedidos)
+    V="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/cli/cli/releases/latest 2>/dev/null | sed -n 's|.*/tag/v||p')"; V="${V:-2.103.3}"
+    curl -fsSL -o "$T/gh.zip" "https://github.com/cli/cli/releases/download/v$V/gh_${V}_macOS_amd64.zip" 2>/dev/null \
+      || curl -fsSL -o "$T/gh.zip" "https://github.com/cli/cli/releases/download/v2.103.3/gh_2.103.3_macOS_amd64.zip" 2>/dev/null
+    unzip -oq "$T/gh.zip" -d "$T/gh" 2>/dev/null && cp "$T"/gh/gh_*/bin/gh "$BIN/" && chmod +x "$BIN/gh"
   fi
-  if ! "$BIN/ffmpeg" -version >/dev/null 2>&1; then
-    FV="$(curl -fsSL https://evermeet.cx/ffmpeg/info/ffmpeg/release | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)"; FV="${FV:-9.1}"
-    curl -fsSL -o "$T/ff.zip" "https://evermeet.cx/ffmpeg/ffmpeg-$FV.zip" && unzip -oq "$T/ff.zip" -d "$BIN"
-    curl -fsSL -o "$T/fp.zip" "https://evermeet.cx/ffmpeg/ffprobe-$FV.zip" && unzip -oq "$T/fp.zip" -d "$BIN"
-    chmod +x "$BIN/ffmpeg" "$BIN/ffprobe" 2>/dev/null
-  fi
+  "$BIN/gh" --version >/dev/null 2>&1 && ok "GitHub CLI" || aviso "Não consegui baixar o GitHub CLI."
+  for b in ffmpeg ffprobe; do
+    if ! "$BIN/$b" -version >/dev/null 2>&1; then
+      rm -f "$T/$b.zip"
+      curl -fsSL -o "$T/$b.zip" "https://ffmpeg.martin-riedl.de/redirect/latest/macos/amd64/release/$b.zip" 2>/dev/null \
+        || curl -fsSL -A "Mozilla/5.0" -o "$T/$b.zip" "https://evermeet.cx/ffmpeg/$b-9.1.zip" 2>/dev/null
+      unzip -oq "$T/$b.zip" -d "$T/$b" 2>/dev/null && find "$T/$b" -type f -name "$b" -exec cp {} "$BIN/$b" \; && chmod +x "$BIN/$b"
+      xattr -d com.apple.quarantine "$BIN/$b" 2>/dev/null
+    fi
+  done
+  "$BIN/ffmpeg" -version >/dev/null 2>&1 && ok "FFmpeg" || aviso "Não consegui baixar o FFmpeg (vídeos). O resto funciona; cole o comando de novo mais tarde."
   if ! "$BIN/node" --version >/dev/null 2>&1; then
     NF="$(curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt | awk '/darwin-x64.tar.gz$/{print $2}' | head -1)"
     curl -fsSL -o "$T/node.tgz" "https://nodejs.org/dist/latest-v24.x/$NF" && rm -rf "$HOME/.projeto-orbita/node" && mkdir -p "$HOME/.projeto-orbita/node" \
       && tar -xzf "$T/node.tgz" -C "$HOME/.projeto-orbita/node" --strip-components 1
     for b in node npm npx; do ln -sf "$HOME/.projeto-orbita/node/bin/$b" "$BIN/$b"; done
   fi
+  "$BIN/node" --version >/dev/null 2>&1 && ok "Node.js" || aviso "Não consegui baixar o Node.js."
   if ! "$BIN/uv" --version >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$BIN" UV_NO_MODIFY_PATH=1 INSTALLER_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
   fi
@@ -96,7 +105,8 @@ if [ "$(uname -m)" = "x86_64" ]; then
   PY="$("$BIN/uv" python find 3.12 2>/dev/null)"
   [ -n "$PY" ] && ln -sf "$PY" "$BIN/python3.12" && ln -sf "$PY" "$BIN/python3"
   rm -rf "$T"
-  for c in gh ffmpeg node; do tem "$c" || aviso "Não consegui baixar o $c. Confira a internet e cole o comando de novo."; done
+  [ -n "$PY" ] && ok "Python 3.12"
+  tem gh || { aviso "Sem o GitHub CLI não dá para continuar. Confira a internet e cole o comando de novo."; exit 1; }
   [ -n "$PY" ] || { aviso "Não consegui instalar o Python. Cole o comando de novo."; exit 1; }
 else
   for f in git gh python@3.12 ffmpeg node; do brew list "$f" >/dev/null 2>&1 || brew install "$f"; done
