@@ -11,6 +11,7 @@ tem(){ command -v "$1" >/dev/null 2>&1; }
 # Tudo fica dentro de principal(): o bash lê o instalador inteiro antes de começar,
 # assim nenhum programa "come" o resto do instalador pelo curl | bash.
 principal(){
+export HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_AUTOREMOVE=1 HOMEBREW_NO_ENV_HINTS=1  # não mexe no que já existe no Mac
 orbita_tela(){
   printf '\n'
   printf '\033[38;5;255m  LVL 1 \033[38;5;69m[\033[38;5;81m████\033[38;5;31m░░░░░░░░\033[38;5;69m]\033[38;5;220m      ● \033[38;5;220mMISSÃO 01\033[38;5;255m                              \033[38;5;204m♥ ♥ \033[38;5;240m♥\033[0m\n'
