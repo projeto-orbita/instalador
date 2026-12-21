@@ -208,14 +208,21 @@ function Install-ProjetoOrbita {
       Ok "Cofre registrado no Obsidian"
     } catch { Aviso "Não deu para registrar o cofre sozinho; no Obsidian use 'Abrir pasta como cofre' > Documentos\Projeto-Orbita." }
   }
-  $ws = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath("Desktop")
-  $a = $ws.CreateShortcut((Join-Path $desk "Projeto Órbita.lnk"))
-  $a.TargetPath = "powershell.exe"; $a.Arguments = "-NoExit -ExecutionPolicy Bypass -File `"$Cofre\instalacao\abrir-orbita.ps1`""; $a.WorkingDirectory = $Cofre
-  $a.Description = "Abrir o Maestro do Projeto Órbita"; $a.Save()
-  $b = $ws.CreateShortcut((Join-Path $desk "Atualizar Projeto Órbita.lnk"))
-  $b.TargetPath = "powershell.exe"; $b.Arguments = "-NoExit -ExecutionPolicy Bypass -Command `"irm $UrlInstal | iex`""
-  $b.Description = "Baixar a versão mais nova do Projeto Órbita"; $b.Save()
-  Ok "Atalhos 'Projeto Órbita' e 'Atualizar Projeto Órbita' na área de trabalho"
+  $ws = New-Object -ComObject WScript.Shell
+  $Icones = Join-Path $Cofre "instalacao\icones"
+  foreach ($pasta in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {
+    $a = $ws.CreateShortcut((Join-Path $pasta "Projeto Órbita.lnk"))
+    $a.TargetPath = "powershell.exe"; $a.Arguments = "-NoExit -ExecutionPolicy Bypass -File `"$Cofre\instalacao\abrir-orbita.ps1`""; $a.WorkingDirectory = $Cofre
+    $a.Description = "Abrir o Maestro do Projeto Órbita"
+    if (Test-Path "$Icones\orbita.ico") { $a.IconLocation = "$Icones\orbita.ico,0" }
+    $a.Save()
+    $b = $ws.CreateShortcut((Join-Path $pasta "Atualizar Projeto Órbita.lnk"))
+    $b.TargetPath = "powershell.exe"; $b.Arguments = "-NoExit -ExecutionPolicy Bypass -Command `"irm $UrlInstal | iex`""
+    $b.Description = "Baixar a versão mais nova do Projeto Órbita"
+    if (Test-Path "$Icones\orbita-atualizar.ico") { $b.IconLocation = "$Icones\orbita-atualizar.ico,0" }
+    $b.Save()
+  }
+  Ok "Atalhos 'Projeto Órbita' e 'Atualizar Projeto Órbita' na área de trabalho e no menu Iniciar"
   if (Test-Path $obs) { Start-Process ("obsidian://open?path=" + [uri]::EscapeDataString($Cofre)) }
 
   Write-Host ""

@@ -191,6 +191,10 @@ cat > "$HOME/Desktop/Atualizar Projeto Órbita.command" <<EOF
 curl -fsSL $URL | bash
 EOF
 chmod +x "$HOME/Desktop/Projeto Órbita.command" "$HOME/Desktop/Atualizar Projeto Órbita.command"
+for par in "Projeto Órbita|orbita" "Atualizar Projeto Órbita|orbita-atualizar"; do
+  ALVO="$HOME/Desktop/${par%%|*}.command"; ICO="$COFRE/instalacao/icones/${par##*|}.png"
+  [ -f "$ICO" ] && osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSWorkspace.sharedWorkspace.setIconForFileOptions(\$.NSImage.alloc.initWithContentsOfFile('$ICO'), '$ALVO', 0)" >/dev/null 2>&1
+done
 ok "Atalhos na Mesa"
 open "obsidian://open?path=$("$PY" -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$COFRE")" 2>/dev/null
 printf "\n\033[32m   Projeto Órbita instalado.\033[0m\n\n"
