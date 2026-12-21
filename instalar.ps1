@@ -25,14 +25,44 @@ function Install-ProjetoOrbita {
     AtualizarPath
   }
 
+  function Show-OrbitaTela([string]$Linha) {
+    try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+    $tela = @(
+    ,@('  LVL 1 |White','[|Blue','████|Cyan','░░░░░░░░|DarkCyan',']|Blue','      ● |Yellow','MISSÃO 01|Yellow','                              |White','♥ ♥ |Red','♥|DarkGray')
+    ,@('  ──────────────────────────────────────────────────────────────────────────|DarkBlue')
+    ,@('     *         .        +             .            *        .       +|DarkGray')
+    ,@('                      S E J A   B E M - V I N D O   A O|Cyan')
+    ,@()
+    ,@('        |White','          |Cyan','█▀▀▀▄ █▀▀▀▄ ▄▀▀▀▄   ▀█▀ █▀▀▀▀ ▀▀█▀▀ ▄▀▀▀▄|Yellow','|Cyan')
+    ,@('        |White','          |Cyan','█▄▄▄▀ █▄▄▄▀ █   █    █  █▄▄▄    █   █   █|Yellow','|Cyan')
+    ,@('        |White','════════  |Cyan','█     █ ▀▄  █   █ █  █  █       █   █   █|Yellow','  ════════|Cyan')
+    ,@('        |White','          |Cyan','▀     ▀   ▀  ▀▀▀   ▀▀   ▀▀▀▀▀   ▀    ▀▀▀ |Yellow','|Cyan')
+    ,@()
+    ,@('   |White','      |White','██|Yellow','█|DarkYellow')
+    ,@('   |White','    |White','██|Yellow','█▀▀|DarkYellow')
+    ,@('   |White','    |White','▀▀▀|DarkYellow')
+    ,@('   |White','  |White','██████|Yellow','█|DarkYellow','   |White','████████|Yellow','█|DarkYellow','   |White','████████|Yellow','█|DarkYellow','   |White','██████████|Yellow','█|DarkYellow',' |White','██████████|Yellow','█|DarkYellow','   |White','██████|Yellow','█|DarkYellow')
+    ,@('   |White','██|Yellow','█▀▀▀▀▀|DarkYellow','██|Yellow','█|DarkYellow',' |White','██|Yellow','█▀▀▀▀▀|DarkYellow','██|Yellow','█|DarkYellow',' |White','██|Yellow','█▀▀▀▀▀|DarkYellow','██|Yellow','█|DarkYellow',' |White','▀▀▀▀|DarkYellow','██|Yellow','█▀▀▀▀|DarkYellow',' |White','▀▀▀▀|DarkYellow','██|Yellow','█▀▀▀▀|DarkYellow',' |White','██|Yellow','█▀▀▀▀▀|DarkYellow','██|Yellow','█|DarkYellow')
+    ,@('   |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow',' |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow',' |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','         |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow')
+    ,@('   |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow',' |White','████████|Yellow','█▀▀|DarkYellow',' |White','████████|Yellow','█▀▀|DarkYellow','     |White','██|Yellow','█|DarkYellow','         |White','██|Yellow','█|DarkYellow','     |White','██████████|Yellow','█|DarkYellow')
+    ,@('   |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow',' |White','██|Yellow','█▀|DarkYellow','██|Yellow','█▀▀|DarkYellow','   |White','██|Yellow','█▀▀▀▀▀|DarkYellow','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','         |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█▀▀▀▀▀|DarkYellow','██|Yellow','█|DarkYellow')
+    ,@('   |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow',' |White','██|Yellow','█|DarkYellow',' |White','▀▀|DarkYellow','██|Yellow','█|DarkYellow','   |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','         |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow')
+    ,@('   |White','▀▀|DarkYellow','██████|Yellow','█▀▀|DarkYellow',' |White','██|Yellow','█|DarkYellow','   |White','▀▀|DarkYellow','██|Yellow','█|DarkYellow',' |White','████████|Yellow','█▀▀|DarkYellow',' |White','██████████|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow','     |White','██|Yellow','█|DarkYellow')
+    ,@('   |White','  |White','▀▀▀▀▀▀▀|DarkYellow','   |White','▀▀▀|DarkYellow','     |White','▀▀▀|DarkYellow',' |White','▀▀▀▀▀▀▀▀▀|DarkYellow','   |White','▀▀▀▀▀▀▀▀▀▀▀|DarkYellow','     |White','▀▀▀|DarkYellow','     |White','▀▀▀|DarkYellow','     |White','▀▀▀|DarkYellow')
+    ,@('   .      +          *        .            +         .        *|DarkGray')
+    ,@('  ──────────────────────────────────────────────────────────────────────────|DarkBlue')
+    )
+    Write-Host ""
+    foreach ($l in $tela) {
+      foreach ($s in $l) { $p = $s.Split('|'); if ($p[0]) { Write-Host $p[0] -ForegroundColor $p[1] -NoNewline } }
+      Write-Host ""
+    }
+    Write-Host ""
+    Write-Host "   ► " -ForegroundColor Yellow -NoNewline; Write-Host $Linha -ForegroundColor White
+    Write-Host ""
+  }
   Clear-Host
-  Write-Host ""
-  Write-Host "   +-------------------------------------------+" -ForegroundColor Cyan
-  Write-Host "   |                                           |" -ForegroundColor Cyan
-  Write-Host "   |   Seja bem-vindo ao Projeto Órbita        |" -ForegroundColor Cyan
-  Write-Host "   |   Instalação (cerca de 15 minutos)        |" -ForegroundColor Cyan
-  Write-Host "   |                                           |" -ForegroundColor Cyan
-  Write-Host "   +-------------------------------------------+" -ForegroundColor Cyan
+  Show-OrbitaTela "INSTALAÇÃO  ·  CERCA DE 15 MINUTOS  ·  NÃO FECHE ESTA JANELA"
 
   # Licença de Uso (aceite obrigatório, registrado com data, computador e conta do GitHub)
   $AceiteArq = Join-Path $HOME ".projeto-orbita\aceite-licenca.txt"
