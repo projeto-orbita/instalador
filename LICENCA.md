@@ -11,6 +11,7 @@ Ao instalar ou usar o Projeto Órbita, o Licenciado declara que leu e aceita est
 1.1. O Projeto Órbita é um conjunto de instruções, agentes, skills, modelos, scripts, checklists, bibliotecas de referência e organização de pastas ("Produto"). Ele funciona dentro do Claude Code, da Anthropic, e do Obsidian.
 
 1.2. O Produto **não inclui** e **não substitui**:
+
 - a assinatura do Claude, que é contratada direto com a Anthropic;
 - o Obsidian, o GitHub, a hospedagem de sites, domínios ou qualquer serviço de terceiros.
 
@@ -29,6 +30,7 @@ Cada serviço de terceiros segue os próprios termos e preços.
 ## 3. O que esta Licença não permite
 
 3.1. É proibido, no todo ou em parte, mesmo que de graça:
+
 - a) revender, sublicenciar, alugar, emprestar, compartilhar ou distribuir o Produto;
 - b) publicar o Produto ou partes dele (agentes, skills, scripts, bibliotecas, instruções) em sites, repositórios, grupos, cursos ou marketplaces;
 - c) criar e vender produto concorrente baseado no Produto;
@@ -48,6 +50,7 @@ Cada serviço de terceiros segue os próprios termos e preços.
 ## 5. Requisitos e limites de uso
 
 5.1. Para usar o Produto, o Licenciado precisa de:
+
 - computador com Windows 10/11 ou macOS;
 - internet;
 - conta no GitHub;
