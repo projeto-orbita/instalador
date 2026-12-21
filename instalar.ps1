@@ -115,7 +115,6 @@ function Install-ProjetoOrbita {
     Write-Host "    Vai abrir o navegador. Copie o código que aparecer aqui, cole no GitHub e autorize."
     gh auth login --hostname github.com --git-protocol https --web
   }
-  gh auth setup-git 2>$null | Out-Null
   $Usuario = (gh api user --jq .login 2>$null)
   if (-not $Usuario) { Aviso "Não consegui entrar no GitHub. Rode o comando de novo."; return }
   Ok "GitHub: $Usuario"
@@ -155,10 +154,10 @@ function Install-ProjetoOrbita {
   # 4. Baixar ou atualizar
   Titulo "4/6  Baixando o Projeto Órbita"
   if (Test-Path (Join-Path $Fonte ".git")) {
-    git -C $Fonte pull --ff-only
+    git -c credential.helper= -c "credential.helper=!gh auth git-credential" -C $Fonte pull --ff-only
   } else {
     New-Item -ItemType Directory -Force -Path (Split-Path $Fonte) | Out-Null
-    git clone "https://github.com/$Org/$Repo.git" $Fonte
+    git -c credential.helper= -c "credential.helper=!gh auth git-credential" clone "https://github.com/$Org/$Repo.git" $Fonte
   }
   if (-not (Test-Path (Join-Path $Fonte "Projeto-Orbita\CLAUDE.md"))) { Aviso "O download não terminou. Confira a internet e rode de novo."; return }
   $novo = -not (Test-Path (Join-Path $Cofre "CLAUDE.md"))

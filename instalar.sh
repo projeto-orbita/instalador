@@ -59,9 +59,12 @@ if [ -f "$ACEITE" ]; then ok "Licença de Uso já aceita neste computador"; else
 fi
 
 titulo "1/6  Ferramentas do computador"
-BIN="$HOME/.projeto-orbita/bin"; mkdir -p "$BIN"; export PATH="$BIN:$PATH"
+# Programas do Projeto Órbita ficam em ~/.projeto-orbita. No PATH do Mac entram no FIM,
+# para nunca passar na frente do que já existe no computador (outros projetos continuam iguais).
+BIN="$HOME/.projeto-orbita/bin"; RT="$HOME/.projeto-orbita/runtime"; mkdir -p "$BIN" "$RT"; export PATH="$RT:$BIN:$PATH"
 for rc in "$HOME/.zprofile" "$HOME/.bash_profile"; do
-  grep -q '.projeto-orbita/bin' "$rc" 2>/dev/null || echo 'export PATH="$HOME/.projeto-orbita/bin:$PATH"' >> "$rc"
+  [ -f "$rc" ] && sed -i '' '/\.projeto-orbita\/bin/d' "$rc" 2>/dev/null
+  echo 'export PATH="$PATH:$HOME/.projeto-orbita/bin"  # Projeto Órbita' >> "$rc"
 done
 if ! tem brew; then
   echo "    Instalando o Homebrew (vai pedir a senha do Mac)..."
@@ -92,19 +95,20 @@ if [ "$(uname -m)" = "x86_64" ]; then
     fi
   done
   "$BIN/ffmpeg" -version >/dev/null 2>&1 && ok "FFmpeg" || aviso "Não consegui baixar o FFmpeg (vídeos). O resto funciona; cole o comando de novo mais tarde."
-  if ! "$BIN/node" --version >/dev/null 2>&1; then
+  if ! "$RT/node" --version >/dev/null 2>&1; then
     NF="$(curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt | awk '/darwin-x64.tar.gz$/{print $2}' | head -1)"
     curl -fsSL -o "$T/node.tgz" "https://nodejs.org/dist/latest-v24.x/$NF" && rm -rf "$HOME/.projeto-orbita/node" && mkdir -p "$HOME/.projeto-orbita/node" \
       && tar -xzf "$T/node.tgz" -C "$HOME/.projeto-orbita/node" --strip-components 1
-    for b in node npm npx; do ln -sf "$HOME/.projeto-orbita/node/bin/$b" "$BIN/$b"; done
+    for b in node npm npx; do ln -sf "$HOME/.projeto-orbita/node/bin/$b" "$RT/$b"; done
+    rm -f "$BIN/node" "$BIN/npm" "$BIN/npx"
   fi
-  "$BIN/node" --version >/dev/null 2>&1 && ok "Node.js" || aviso "Não consegui baixar o Node.js."
+  "$RT/node" --version >/dev/null 2>&1 && ok "Node.js" || aviso "Não consegui baixar o Node.js."
   if ! "$BIN/uv" --version >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$BIN" UV_NO_MODIFY_PATH=1 INSTALLER_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
   fi
   "$BIN/uv" python install 3.12 >/dev/null 2>&1
   PY="$("$BIN/uv" python find 3.12 2>/dev/null)"
-  [ -n "$PY" ] && ln -sf "$PY" "$BIN/python3.12" && ln -sf "$PY" "$BIN/python3"
+  [ -n "$PY" ] && ln -sf "$PY" "$RT/python3" && ln -sf "$PY" "$RT/python"; rm -f "$BIN/python3" "$BIN/python3.12"
   rm -rf "$T"
   [ -n "$PY" ] && ok "Python 3.12"
   tem gh || { aviso "Sem o GitHub CLI não dá para continuar. Confira a internet e cole o comando de novo."; exit 1; }
@@ -121,7 +125,6 @@ ok "Git, GitHub CLI, Python, FFmpeg, Obsidian e Claude Code"
 
 titulo "2/6  Entrar no GitHub"
 gh auth status >/dev/null 2>&1 || { echo "    Vai abrir o navegador. Copie o código, cole no GitHub e autorize."; gh auth login --hostname github.com --git-protocol https --web </dev/tty; }
-gh auth setup-git >/dev/null 2>&1
 USUARIO="$(gh api user --jq .login 2>/dev/null)"; [ -n "$USUARIO" ] || { aviso "Não consegui entrar no GitHub. Rode de novo."; exit 1; }
 ok "GitHub: $USUARIO"
 grep -q "^github=" "$ACEITE" || echo "github=$USUARIO" >> "$ACEITE"
@@ -147,7 +150,7 @@ fi
 ok "Licença liberada"
 
 titulo "4/6  Baixando o Projeto Órbita"
-if [ -d "$FONTE/.git" ]; then git -C "$FONTE" pull --ff-only; else mkdir -p "$(dirname "$FONTE")"; git clone "https://github.com/$ORG/$REPO.git" "$FONTE"; fi
+if [ -d "$FONTE/.git" ]; then git -c credential.helper= -c "credential.helper=!gh auth git-credential" -C "$FONTE" pull --ff-only; else mkdir -p "$(dirname "$FONTE")"; git -c credential.helper= -c "credential.helper=!gh auth git-credential" clone "https://github.com/$ORG/$REPO.git" "$FONTE"; fi
 [ -f "$FONTE/Projeto-Orbita/CLAUDE.md" ] || { aviso "O download não terminou. Rode de novo."; exit 1; }
 if [ -f "$COFRE/CLAUDE.md" ]; then
   "$PY" "$FONTE/Projeto-Orbita/instalacao/atualizar.py" "$FONTE/Projeto-Orbita" "$COFRE"; ok "Cofre atualizado (clientes, cérebro e tarefas preservados)"
