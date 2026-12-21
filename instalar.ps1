@@ -34,6 +34,28 @@ function Install-ProjetoOrbita {
   Write-Host "   |                                           |" -ForegroundColor Cyan
   Write-Host "   +-------------------------------------------+" -ForegroundColor Cyan
 
+  # Licença de Uso (aceite obrigatório, registrado com data, computador e conta do GitHub)
+  $AceiteArq = Join-Path $HOME ".projeto-orbita\aceite-licenca.txt"
+  Titulo "Licença de Uso do Projeto Órbita (versão 1.0)"
+  if (Test-Path $AceiteArq) {
+    Ok "Licença de Uso já aceita neste computador"
+  } else {
+    Write-Host "    Resumo:"
+    Write-Host "    - Uso para a SUA agência, em até 2 computadores. Pessoal e intransferível."
+    Write-Host "    - Proibido revender, compartilhar, publicar ou passar o acesso a terceiros."
+    Write-Host "    - O que você criar com o Projeto Órbita é seu e dos seus clientes."
+    Write-Host "    - Requer assinatura paga do Claude (plano Max recomendado). Sem garantia de resultado comercial."
+    Write-Host "    - Arrependimento em até 7 dias. Com reembolso, o acesso é retirado."
+    Write-Host "    Licença completa: https://github.com/$Org/instalador/blob/main/LICENCA.md"
+    Write-Host ""
+    $r = Read-Host "    Digite ACEITO para aceitar a Licença de Uso e continuar"
+    if ($r.Trim().ToUpper() -ne "ACEITO") { Aviso "Instalação cancelada: a Licença de Uso não foi aceita."; return }
+    New-Item -ItemType Directory -Force -Path (Split-Path $AceiteArq) | Out-Null
+    $AceiteData = Get-Date -Format "yyyy-MM-dd HH:mm"
+    [IO.File]::WriteAllText($AceiteArq, "versao=1.0`ndata=$AceiteData`ncomputador=$env:COMPUTERNAME`n", (New-Object Text.UTF8Encoding $false))
+    Ok "Licença de Uso aceita em $AceiteData"
+  }
+
   # 1. Ferramentas
   Titulo "1/6  Ferramentas do computador"
   if (-not (Tem "winget")) {
@@ -67,6 +89,7 @@ function Install-ProjetoOrbita {
   $Usuario = (gh api user --jq .login 2>$null)
   if (-not $Usuario) { Aviso "Não consegui entrar no GitHub. Rode o comando de novo."; return }
   Ok "GitHub: $Usuario"
+  if (-not (Select-String -Path $AceiteArq -Pattern "^github=" -Quiet)) { Add-Content -Path $AceiteArq -Value "github=$Usuario" -Encoding UTF8 }
 
   # 3. Licença (acesso ao repositório)
   Titulo "3/6  Licença do Projeto Órbita"
@@ -79,7 +102,8 @@ function Install-ProjetoOrbita {
   if (-not (TemAcesso)) {
     $abertos = (gh issue list -R "$Org/instalador" --author $Usuario --state open --json number 2>$null | Out-String) | ConvertFrom-Json
     if (@($abertos).Count -eq 0 -or -not $abertos) {
-      $corpo = "Pedido de licença do Projeto Órbita.`n`nUsuário do GitHub: **$Usuario**`n`nPara liberar, comente **liberar** neste pedido (ou adicione o rótulo liberar)."
+      $aceiteTxt = (Get-Content $AceiteArq | Where-Object { $_ -like "data=*" }) -replace "data=",""
+      $corpo = "Pedido de licença do Projeto Órbita.`n`nUsuário do GitHub: **$Usuario**`n`nLicença de Uso v1.0 aceita na instalação em $aceiteTxt.`n`nPara liberar, comente **liberar** neste pedido (ou adicione o rótulo liberar)."
       gh issue create -R "$Org/instalador" --title "Pedido de acesso: $Usuario" --body $corpo 2>$null | Out-Null
       if ($LASTEXITCODE -eq 0) { Ok "Pedido de acesso enviado (usuário $Usuario)" } else { Aviso "Não consegui enviar o pedido. Rode o comando de novo." ; return }
     } else { Ok "Seu pedido de acesso já está enviado (usuário $Usuario)" }
@@ -115,6 +139,13 @@ function Install-ProjetoOrbita {
   } else {
     py (Join-Path $Fonte "Projeto-Orbita\instalacao\atualizar.py") (Join-Path $Fonte "Projeto-Orbita") $Cofre
     Ok "Cofre atualizado (seus clientes, cérebro e tarefas foram preservados)"
+  }
+  # Registro da licença no cofre (fica com a agência; a atualização não mexe)
+  $RegLic = Join-Path $Cofre "agencia\licenca.md"
+  if (-not (Test-Path $RegLic) -or (Select-String -Path $RegLic -Pattern "titular_github: pendente" -Quiet)) {
+    $l = @{}; Get-Content $AceiteArq | ForEach-Object { $k,$v = $_ -split "=",2; $l[$k] = $v }
+    $txt = "---`ntipo: licenca`nproduto: Projeto Órbita`nversao_licenca: $($l['versao'])`ntitular_github: $($l['github'])`naceite_em: $($l['data'])`ncomputador: $($l['computador'])`n---`n`n# Licença deste cofre`n`nEste Projeto Órbita está licenciado para a conta do GitHub **$($l['github'])**, com aceite da Licença de Uso v$($l['versao']) em $($l['data']). Uso pessoal e intransferível, para uma agência, em até 2 computadores. Texto completo: [[LICENCA]].`n"
+    [IO.File]::WriteAllText($RegLic, $txt, (New-Object Text.UTF8Encoding $false))
   }
   if (-not (Test-Path (Join-Path $Midia "_modelo"))) { New-Item -ItemType Directory -Force -Path $Midia | Out-Null; Copy-Item (Join-Path $Fonte "Projeto-Orbita-Midia\*") $Midia -Recurse -Force; Ok "Pasta de mídia criada em $Midia" }
 

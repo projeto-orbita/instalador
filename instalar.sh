@@ -10,6 +10,22 @@ tem(){ command -v "$1" >/dev/null 2>&1; }
 clear
 printf "\n\033[36m   Seja bem-vindo ao Projeto Órbita\n   Instalação (cerca de 15 minutos)\033[0m\n"
 
+ACEITE="$HOME/.projeto-orbita/aceite-licenca.txt"
+titulo "Licença de Uso do Projeto Órbita (versão 1.0)"
+if [ -f "$ACEITE" ]; then ok "Licença de Uso já aceita neste computador"; else
+  echo "    Resumo:"
+  echo "    - Uso para a SUA agência, em até 2 computadores. Pessoal e intransferível."
+  echo "    - Proibido revender, compartilhar, publicar ou passar o acesso a terceiros."
+  echo "    - O que você criar com o Projeto Órbita é seu e dos seus clientes."
+  echo "    - Requer assinatura paga do Claude (plano Max recomendado). Sem garantia de resultado comercial."
+  echo "    - Arrependimento em até 7 dias. Com reembolso, o acesso é retirado."
+  echo "    Licença completa: https://github.com/$ORG/instalador/blob/main/LICENCA.md"
+  read -r -p "    Digite ACEITO para aceitar a Licença de Uso e continuar: " R </dev/tty
+  [ "$(printf "%s" "$R" | tr '[:lower:]' '[:upper:]' | tr -d ' ')" = "ACEITO" ] || { aviso "Instalação cancelada: a Licença de Uso não foi aceita."; exit 0; }
+  mkdir -p "$(dirname "$ACEITE")"; printf "versao=1.0\ndata=%s\ncomputador=%s\n" "$(date '+%Y-%m-%d %H:%M')" "$(scutil --get ComputerName 2>/dev/null || hostname)" > "$ACEITE"
+  ok "Licença de Uso aceita"
+fi
+
 titulo "1/6  Ferramentas do computador"
 if ! tem brew; then
   echo "    Instalando o Homebrew (vai pedir a senha do Mac)..."
@@ -28,6 +44,7 @@ gh auth status >/dev/null 2>&1 || { echo "    Vai abrir o navegador. Copie o có
 gh auth setup-git >/dev/null 2>&1
 USUARIO="$(gh api user --jq .login 2>/dev/null)"; [ -n "$USUARIO" ] || { aviso "Não consegui entrar no GitHub. Rode de novo."; exit 1; }
 ok "GitHub: $USUARIO"
+grep -q "^github=" "$ACEITE" || echo "github=$USUARIO" >> "$ACEITE"
 
 titulo "3/6  Licença do Projeto Órbita"
 aceitar(){ for id in $(gh api user/repository_invitations --jq ".[] | select(.repository.full_name==\"$ORG/$REPO\") | .id" 2>/dev/null); do gh api -X PATCH "user/repository_invitations/$id" >/dev/null && ok "Convite aceito"; done; }
@@ -38,6 +55,8 @@ if ! acesso; then
     gh issue create -R "$ORG/instalador" --title "Pedido de acesso: $USUARIO" --body "Pedido de licença do Projeto Órbita.
 
 Usuário do GitHub: **$USUARIO**
+
+Licença de Uso v1.0 aceita na instalação em $(grep "^data=" "$ACEITE" | cut -d= -f2).
 
 Para liberar, comente **liberar** neste pedido (ou adicione o rótulo liberar)." >/dev/null && ok "Pedido de acesso enviado (usuário $USUARIO)" || { aviso "Não consegui enviar o pedido. Rode de novo."; exit 1; }
   else ok "Seu pedido de acesso já está enviado (usuário $USUARIO)"; fi
@@ -54,6 +73,10 @@ if [ -f "$COFRE/CLAUDE.md" ]; then
   "$PY" "$FONTE/Projeto-Orbita/instalacao/atualizar.py" "$FONTE/Projeto-Orbita" "$COFRE"; ok "Cofre atualizado (clientes, cérebro e tarefas preservados)"
 else
   mkdir -p "$COFRE"; cp -R "$FONTE/Projeto-Orbita/." "$COFRE/"; ok "Cofre criado em $COFRE"
+fi
+if [ ! -f "$COFRE/agencia/licenca.md" ] || grep -q "titular_github: pendente" "$COFRE/agencia/licenca.md"; then
+  V=$(grep "^versao=" "$ACEITE" | cut -d= -f2); D=$(grep "^data=" "$ACEITE" | cut -d= -f2); G=$(grep "^github=" "$ACEITE" | cut -d= -f2); C=$(grep "^computador=" "$ACEITE" | cut -d= -f2)
+  printf -- "---\ntipo: licenca\nproduto: Projeto Órbita\nversao_licenca: %s\ntitular_github: %s\naceite_em: %s\ncomputador: %s\n---\n\n# Licença deste cofre\n\nEste Projeto Órbita está licenciado para a conta do GitHub **%s**, com aceite da Licença de Uso v%s em %s. Uso pessoal e intransferível, para uma agência, em até 2 computadores. Texto completo: [[LICENCA]].\n" "$V" "$G" "$D" "$C" "$G" "$V" "$D" > "$COFRE/agencia/licenca.md"
 fi
 [ -d "$MIDIA/_modelo" ] || { mkdir -p "$MIDIA"; cp -R "$FONTE/Projeto-Orbita-Midia/." "$MIDIA/"; ok "Pasta de mídia criada"; }
 
