@@ -24,7 +24,11 @@ Você **não** precisa instalar mais nada antes: o instalador cuida do resto (Gi
 **Mac**
 1. Aperte **Command + Espaço**, digite **Terminal** e aperte Enter.
 
-## Passo 2. Colar o comando de instalação
+## Passo 2. Abrir o instalador
+
+**Jeito mais fácil:** baixe e clique duas vezes em `Instalar Projeto Orbita (Windows).cmd` (no Mac, botão direito > Abrir em `Instalar Projeto Orbita (Mac).command`). No Windows, se aparecer "O Windows protegeu o computador", clique em **Mais informações** > **Executar assim mesmo**.
+
+**Ou cole o comando** (copie daqui do GitHub, nunca de um PDF):
 
 **Windows** (copie a linha inteira, cole com o botão direito do mouse e aperte Enter):
 
