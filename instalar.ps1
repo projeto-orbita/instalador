@@ -12,7 +12,7 @@ function Install-ProjetoOrbita {
   $Docs  = [Environment]::GetFolderPath("MyDocuments")
   $Fonte = Join-Path $HOME ".projeto-orbita\fonte"
   $Cofre = Join-Path $Docs "Projeto-Orbita"
-  $Midia = Join-Path $Docs "Projeto-Orbita-Midia"
+  $Midia = Join-Path $Docs "Projeto-Orbita-Estudio"
 
   function Titulo($t) { Write-Host ""; Write-Host "==  $t" -ForegroundColor Cyan }
   function Ok($t)     { Write-Host "    ok  $t" -ForegroundColor Green }
@@ -147,7 +147,9 @@ function Install-ProjetoOrbita {
     $txt = "---`ntipo: licenca`nproduto: Projeto Órbita`nversao_licenca: $($l['versao'])`ntitular_github: $($l['github'])`naceite_em: $($l['data'])`ncomputador: $($l['computador'])`n---`n`n# Licença deste cofre`n`nEste Projeto Órbita está licenciado para a conta do GitHub **$($l['github'])**, com aceite da Licença de Uso v$($l['versao']) em $($l['data']). Uso pessoal e intransferível, para uma agência, em até 2 computadores. Texto completo: [[LICENCA]].`n"
     [IO.File]::WriteAllText($RegLic, $txt, (New-Object Text.UTF8Encoding $false))
   }
-  if (-not (Test-Path (Join-Path $Midia "_modelo"))) { New-Item -ItemType Directory -Force -Path $Midia | Out-Null; Copy-Item (Join-Path $Fonte "Projeto-Orbita-Midia\*") $Midia -Recurse -Force; Ok "Pasta de mídia criada em $Midia" }
+  $MidiaAntiga = Join-Path $Docs "Projeto-Orbita-Midia"
+  if ((Test-Path $MidiaAntiga) -and -not (Test-Path $Midia)) { Rename-Item $MidiaAntiga "Projeto-Orbita-Estudio"; Ok "Pasta de mídia renomeada para Projeto-Orbita-Estudio (nada foi apagado)" }
+  if (-not (Test-Path (Join-Path $Midia "_modelo"))) { New-Item -ItemType Directory -Force -Path $Midia | Out-Null; Copy-Item (Join-Path $Fonte "Projeto-Orbita-Estudio\*") $Midia -Recurse -Force; Ok "Pasta do Estúdio criada em $Midia" }
 
   # 5. Componentes (Python, navegador dos posts, transcrição)
   Titulo "5/6  Componentes (pode demorar alguns minutos)"

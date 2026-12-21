@@ -4,7 +4,7 @@
 # Rodar de novo atualiza. Não apaga nada da sua agência.
 ORG="projeto-orbita"; REPO="orbita"
 URL="https://raw.githubusercontent.com/$ORG/instalador/main/instalar.sh"
-FONTE="$HOME/.projeto-orbita/fonte"; COFRE="$HOME/Documents/Projeto-Orbita"; MIDIA="$HOME/Documents/Projeto-Orbita-Midia"
+FONTE="$HOME/.projeto-orbita/fonte"; COFRE="$HOME/Documents/Projeto-Orbita"; MIDIA="$HOME/Documents/Projeto-Orbita-Estudio"
 titulo(){ printf "\n\033[36m==  %s\033[0m\n" "$1"; }; ok(){ printf "    \033[32mok\033[0m  %s\n" "$1"; }; aviso(){ printf "    \033[33m!\033[0m   %s\n" "$1"; }
 tem(){ command -v "$1" >/dev/null 2>&1; }
 clear
@@ -78,7 +78,8 @@ if [ ! -f "$COFRE/agencia/licenca.md" ] || grep -q "titular_github: pendente" "$
   V=$(grep "^versao=" "$ACEITE" | cut -d= -f2); D=$(grep "^data=" "$ACEITE" | cut -d= -f2); G=$(grep "^github=" "$ACEITE" | cut -d= -f2); C=$(grep "^computador=" "$ACEITE" | cut -d= -f2)
   printf -- "---\ntipo: licenca\nproduto: Projeto Órbita\nversao_licenca: %s\ntitular_github: %s\naceite_em: %s\ncomputador: %s\n---\n\n# Licença deste cofre\n\nEste Projeto Órbita está licenciado para a conta do GitHub **%s**, com aceite da Licença de Uso v%s em %s. Uso pessoal e intransferível, para uma agência, em até 2 computadores. Texto completo: [[LICENCA]].\n" "$V" "$G" "$D" "$C" "$G" "$V" "$D" > "$COFRE/agencia/licenca.md"
 fi
-[ -d "$MIDIA/_modelo" ] || { mkdir -p "$MIDIA"; cp -R "$FONTE/Projeto-Orbita-Midia/." "$MIDIA/"; ok "Pasta de mídia criada"; }
+[ -d "$HOME/Documents/Projeto-Orbita-Midia" ] && [ ! -d "$MIDIA" ] && mv "$HOME/Documents/Projeto-Orbita-Midia" "$MIDIA" && ok "Pasta de mídia renomeada para Projeto-Orbita-Estudio (nada foi apagado)"
+[ -d "$MIDIA/_modelo" ] || { mkdir -p "$MIDIA"; cp -R "$FONTE/Projeto-Orbita-Estudio/." "$MIDIA/"; ok "Pasta do Estúdio criada"; }
 
 titulo "5/6  Componentes (pode demorar alguns minutos)"
 "$PY" -m pip install --upgrade pip --quiet --break-system-packages 2>/dev/null || "$PY" -m pip install --upgrade pip --quiet

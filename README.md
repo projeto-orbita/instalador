@@ -68,7 +68,7 @@ Se ainda não estiver, ele **envia sozinho o seu pedido de acesso** (com o seu u
 ## Passo 5. Deixe terminar
 
 Nas etapas 4, 5 e 6 o instalador:
-- baixa o Projeto Órbita e cria duas pastas em **Documentos**: `Projeto-Orbita` (o cofre, com tudo da sua agência) e `Projeto-Orbita-Midia` (vídeos, fotos e exportações);
+- baixa o Projeto Órbita e cria duas pastas em **Documentos**: `Projeto-Orbita` (o cofre, com tudo da sua agência) e `Projeto-Orbita-Estudio` (vídeos, fotos e exportações);
 - instala os componentes de vídeo e do navegador dos posts (alguns minutos);
 - registra o cofre no Obsidian e cria dois atalhos na área de trabalho: **Projeto Órbita** e **Atualizar Projeto Órbita**.
 
@@ -131,7 +131,7 @@ Quando sair uma versão nova, clique no atalho **Atualizar Projeto Órbita**. El
 | `claude` não é reconhecido | Feche e abra o terminal (ou reinicie o computador) e clique no atalho de novo. |
 | O Obsidian não mostra os painéis | Ligue o plugin principal **Bases** (Passo 6). |
 | Vídeos não processam | Reinicie o computador depois da instalação (o FFmpeg só aparece depois). |
-| Mudei de computador | Instale de novo com o mesmo usuário do GitHub e copie as pastas `Projeto-Orbita` e `Projeto-Orbita-Midia` do computador antigo para Documentos antes de rodar. |
+| Mudei de computador | Instale de novo com o mesmo usuário do GitHub e copie as pastas `Projeto-Orbita` e `Projeto-Orbita-Estudio` do computador antigo para Documentos antes de rodar. |
 
 ## Suporte
 
