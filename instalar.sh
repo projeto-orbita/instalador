@@ -7,6 +7,10 @@ URL="https://raw.githubusercontent.com/$ORG/instalador/main/instalar.sh"
 FONTE="$HOME/.projeto-orbita/fonte"; COFRE="$HOME/Documents/Projeto-Orbita"; MIDIA="$HOME/Documents/Projeto-Orbita-Estudio"
 titulo(){ printf "\n\033[36m==  %s\033[0m\n" "$1"; }; ok(){ printf "    \033[32mok\033[0m  %s\n" "$1"; }; aviso(){ printf "    \033[33m!\033[0m   %s\n" "$1"; }
 tem(){ command -v "$1" >/dev/null 2>&1; }
+
+# Tudo fica dentro de principal(): o bash lê o instalador inteiro antes de começar,
+# assim nenhum programa "come" o resto do instalador pelo curl | bash.
+principal(){
 orbita_tela(){
   printf '\n'
   printf '\033[38;5;255m  LVL 1 \033[38;5;69m[\033[38;5;81m████\033[38;5;31m░░░░░░░░\033[38;5;69m]\033[38;5;220m      ● \033[38;5;220mMISSÃO 01\033[38;5;255m                              \033[38;5;204m♥ ♥ \033[38;5;240m♥\033[0m\n'
@@ -54,16 +58,54 @@ if [ -f "$ACEITE" ]; then ok "Licença de Uso já aceita neste computador"; else
 fi
 
 titulo "1/6  Ferramentas do computador"
+BIN="$HOME/.projeto-orbita/bin"; mkdir -p "$BIN"; export PATH="$BIN:$PATH"
+for rc in "$HOME/.zprofile" "$HOME/.bash_profile"; do
+  grep -q '.projeto-orbita/bin' "$rc" 2>/dev/null || echo 'export PATH="$HOME/.projeto-orbita/bin:$PATH"' >> "$rc"
+done
 if ! tem brew; then
   echo "    Instalando o Homebrew (vai pedir a senha do Mac)..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty
-  eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
 fi
-for f in git gh python@3.12 ffmpeg node; do brew list "$f" >/dev/null 2>&1 || brew install "$f"; done
+eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
+if [ "$(uname -m)" = "x86_64" ]; then
+  # Mac Intel: desde set/2026 o Homebrew não tem programas prontos para Intel e montaria tudo do zero (horas).
+  # Aqui baixamos as versões prontas oficiais de cada programa.
+  echo "    Mac Intel: baixando as versões prontas dos programas (alguns minutos)..."
+  xcode-select -p >/dev/null 2>&1 || { xcode-select --install 2>/dev/null; aviso "Clique em Instalar na janela das ferramentas de linha de comando. Quando terminar, cole o comando de novo."; exit 1; }
+  T="$(mktemp -d)"
+  if ! "$BIN/gh" --version >/dev/null 2>&1; then
+    V="$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -1)"
+    curl -fsSL -o "$T/gh.zip" "https://github.com/cli/cli/releases/download/v$V/gh_${V}_macOS_amd64.zip" && unzip -oq "$T/gh.zip" -d "$T/gh" && cp "$T"/gh/gh_*/bin/gh "$BIN/" && chmod +x "$BIN/gh"
+  fi
+  if ! "$BIN/ffmpeg" -version >/dev/null 2>&1; then
+    FV="$(curl -fsSL https://evermeet.cx/ffmpeg/info/ffmpeg/release | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)"; FV="${FV:-9.1}"
+    curl -fsSL -o "$T/ff.zip" "https://evermeet.cx/ffmpeg/ffmpeg-$FV.zip" && unzip -oq "$T/ff.zip" -d "$BIN"
+    curl -fsSL -o "$T/fp.zip" "https://evermeet.cx/ffmpeg/ffprobe-$FV.zip" && unzip -oq "$T/fp.zip" -d "$BIN"
+    chmod +x "$BIN/ffmpeg" "$BIN/ffprobe" 2>/dev/null
+  fi
+  if ! "$BIN/node" --version >/dev/null 2>&1; then
+    NF="$(curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt | awk '/darwin-x64.tar.gz$/{print $2}' | head -1)"
+    curl -fsSL -o "$T/node.tgz" "https://nodejs.org/dist/latest-v24.x/$NF" && rm -rf "$HOME/.projeto-orbita/node" && mkdir -p "$HOME/.projeto-orbita/node" \
+      && tar -xzf "$T/node.tgz" -C "$HOME/.projeto-orbita/node" --strip-components 1
+    for b in node npm npx; do ln -sf "$HOME/.projeto-orbita/node/bin/$b" "$BIN/$b"; done
+  fi
+  if ! "$BIN/uv" --version >/dev/null 2>&1; then
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$BIN" UV_NO_MODIFY_PATH=1 INSTALLER_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
+  fi
+  "$BIN/uv" python install 3.12 >/dev/null 2>&1
+  PY="$("$BIN/uv" python find 3.12 2>/dev/null)"
+  [ -n "$PY" ] && ln -sf "$PY" "$BIN/python3.12" && ln -sf "$PY" "$BIN/python3"
+  rm -rf "$T"
+  for c in gh ffmpeg node; do tem "$c" || aviso "Não consegui baixar o $c. Confira a internet e cole o comando de novo."; done
+  [ -n "$PY" ] || { aviso "Não consegui instalar o Python. Cole o comando de novo."; exit 1; }
+else
+  for f in git gh python@3.12 ffmpeg node; do brew list "$f" >/dev/null 2>&1 || brew install "$f"; done
+  PY="$(brew --prefix python@3.12)/bin/python3.12"
+fi
 [ -d "/Applications/Obsidian.app" ] || brew install --cask obsidian
 [ -d "/Applications/Claude.app" ] || brew install --cask claude || aviso "Baixe o app do Claude em claude.ai/download (opcional)."
-tem claude || brew install --cask claude-code
-PY="$(brew --prefix python@3.12)/bin/python3.12"
+tem claude || brew install --cask claude-code || { curl -fsSL https://claude.ai/install.sh | bash; }
+[ -x "$HOME/.local/bin/claude" ] && export PATH="$HOME/.local/bin:$PATH"
 ok "Git, GitHub CLI, Python, FFmpeg, Obsidian e Claude Code"
 
 titulo "2/6  Entrar no GitHub"
@@ -142,3 +184,5 @@ echo "   1. Obsidian: o cofre abre na página 'Comece aqui'. Deixe o plugin prin
 echo "   2. Clique em 'Projeto Órbita' na Mesa. Faça login no Claude, confie na pasta e diga oi ao Maestro."
 echo "      (No app do Claude: aba Code > abrir a pasta Documentos/Projeto-Orbita.)"
 echo "   3. Para atualizar: 'Atualizar Projeto Órbita' na Mesa."
+}
+if [ -t 1 ] && [ -r /dev/tty ]; then principal "$@" </dev/tty; else principal "$@"; fi
