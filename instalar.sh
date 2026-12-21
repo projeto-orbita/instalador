@@ -167,6 +167,8 @@ fi
 titulo "5/6  Componentes (pode demorar alguns minutos)"
 "$PY" -m pip install --upgrade pip --quiet --break-system-packages 2>/dev/null || "$PY" -m pip install --upgrade pip --quiet
 "$PY" -m pip install playwright faster-whisper pillow pyyaml --quiet --break-system-packages 2>/dev/null || "$PY" -m pip install playwright faster-whisper pillow pyyaml --quiet
+# recorte da pessoa nos vídeos (texto atrás); se não houver versão para este Mac, o resto funciona igual
+"$PY" -m pip install mediapipe opencv-python numpy --quiet --break-system-packages 2>/dev/null || "$PY" -m pip install mediapipe opencv-python numpy --quiet 2>/dev/null || aviso "Texto atrás da pessoa nos vídeos indisponível neste Mac (o resto funciona)."
 "$PY" -m playwright install chromium
 "$PY" "$COFRE/instalacao/sincronizar.py"; ok "Agentes, skills e permissões prontos"
 

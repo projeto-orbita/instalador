@@ -184,6 +184,7 @@ function Install-ProjetoOrbita {
   Titulo "5/6  Componentes (pode demorar alguns minutos)"
   py -m pip install --upgrade pip --quiet
   py -m pip install playwright faster-whisper pillow pyyaml --quiet
+  py -m pip install mediapipe opencv-python numpy --quiet 2>$null
   py -m playwright install chromium
   py (Join-Path $Cofre "instalacao\sincronizar.py")
   Ok "Agentes, skills e permissões prontos"
