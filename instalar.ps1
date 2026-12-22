@@ -169,6 +169,11 @@ function Install-ProjetoOrbita {
     py (Join-Path $Fonte "Projeto-Orbita\instalacao\atualizar.py") (Join-Path $Fonte "Projeto-Orbita") $Cofre
     Ok "Cofre atualizado (seus clientes, cérebro e tarefas foram preservados)"
   }
+  $VersaoArq = Join-Path $Cofre "sistema\versao.md"
+  if (Test-Path $VersaoArq) {
+    $m = Select-String -Path $VersaoArq -Pattern '\*\*Projeto Órbita\*\* ([0-9][^ ]*)' | Select-Object -First 1
+    if ($m) { $Versao = $m.Matches[0].Groups[1].Value; Ok "Versão do Projeto Órbita: $Versao" }
+  }
   # Registro da licença no cofre (fica com a agência; a atualização não mexe)
   $RegLic = Join-Path $Cofre "agencia\licenca.md"
   if (-not (Test-Path $RegLic) -or (Select-String -Path $RegLic -Pattern "titular_github: pendente" -Quiet)) {
@@ -229,6 +234,7 @@ function Install-ProjetoOrbita {
   Write-Host ""
   Write-Host "   +-------------------------------------------+" -ForegroundColor Green
   Write-Host "   |   Projeto Órbita instalado.               |" -ForegroundColor Green
+  if ($Versao) { Write-Host ("   |   Versão " + $Versao.PadRight(33) + "|") -ForegroundColor Green }
   Write-Host "   +-------------------------------------------+" -ForegroundColor Green
   Write-Host ""
   Write-Host "   Próximos passos:"

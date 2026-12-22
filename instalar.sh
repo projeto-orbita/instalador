@@ -199,7 +199,10 @@ for par in "Projeto Órbita|orbita" "Atualizar Projeto Órbita|orbita-atualizar"
 done
 ok "Atalhos na Mesa"
 open "obsidian://open?path=$("$PY" -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$COFRE")" 2>/dev/null
-printf "\n\033[32m   Projeto Órbita instalado.\033[0m\n\n"
+VERSAO=$(grep -o '\*\*Projeto Órbita\*\* [0-9][^ ]*' "$COFRE/sistema/versao.md" 2>/dev/null | head -1 | sed 's/.* //')
+printf "\n\033[32m   Projeto Órbita instalado.\033[0m\n"
+if [ -n "$VERSAO" ]; then printf "\033[32m   Versão %s\033[0m\n" "$VERSAO"; fi
+printf "\n"
 echo "   1. Obsidian: o cofre abre na página 'Comece aqui'. Deixe o plugin principal 'Bases' ligado."
 echo "   2. Clique em 'Projeto Órbita' na Mesa. Faça login no Claude, confie na pasta e diga oi ao Maestro."
 echo "      (No app do Claude: aba Code > abrir a pasta Documentos/Projeto-Orbita.)"
