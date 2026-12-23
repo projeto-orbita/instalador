@@ -85,7 +85,7 @@ function Install-ProjetoOrbita {
     Write-Host "    - Uso para a SUA agência, em até 2 computadores. Pessoal e intransferível."
     Write-Host "    - Proibido revender, compartilhar, publicar ou passar o acesso a terceiros."
     Write-Host "    - O que você criar com o Projeto Órbita é seu e dos seus clientes."
-    Write-Host "    - Requer assinatura paga do Claude (plano Max recomendado). Sem garantia de resultado comercial."
+    Write-Host "    - Requer assinatura paga do Claude, à parte. Sem garantia de resultado comercial."
     Write-Host "    - Arrependimento em até 7 dias. Com reembolso, o acesso é retirado."
     Write-Host "    Licença completa: https://github.com/$Org/instalador/blob/main/LICENCA.md"
     Write-Host ""

@@ -16,7 +16,7 @@ Vendedor: **[NOME COMPLETO OU RAZÃO SOCIAL]**, **[CPF/CNPJ]**. Suporte: **[E-MA
 
 ## O que não está incluído
 
-- **Assinatura paga do Claude (Anthropic).** O recomendado é o **plano Max**.
+- **Assinatura paga do Claude (Anthropic)**, contratada à parte.
 - **Domínio, hospedagem, ferramentas pagas de terceiros e mídia paga.**
 - **Execução do trabalho pelo vendedor.** O Projeto Órbita é uma ferramenta: quem opera é você.
 
@@ -24,7 +24,7 @@ Vendedor: **[NOME COMPLETO OU RAZÃO SOCIAL]**, **[CPF/CNPJ]**. Suporte: **[E-MA
 
 - Windows 10 ou 11, ou macOS, com internet e cerca de 5 GB livres.
 - Conta gratuita no GitHub.
-- Assinatura paga do Claude (Max recomendado).
+- Assinatura paga do Claude.
 
 ## Como você recebe
 

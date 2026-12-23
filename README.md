@@ -7,7 +7,7 @@ Seja bem-vindo ao Projeto Órbita. Este guia leva cerca de 15 minutos e você fa
 Você precisa de:
 
 1. **Computador** com Windows 10 ou 11, ou Mac, com uns 5 GB livres e internet.
-2. **Plano pago do Claude**, de preferência o **Max**. O plano gratuito não inclui o Claude Code, e em planos menores os limites de uso podem interromper trabalhos longos. Assine em [claude.ai](https://claude.ai).
+2. **Assinatura paga do Claude**, contratada à parte. A versão gratuita não inclui o Claude Code. Assine em [claude.ai](https://claude.ai).
 3. **Conta no GitHub** (gratuita). É por ela que a sua licença é liberada e que as atualizações chegam. Se ainda não tem, crie em [github.com/signup](https://github.com/signup) e confirme o e-mail.
 
 Você **não** precisa instalar mais nada antes: o instalador cuida do resto (Git, Python, FFmpeg, Obsidian, Claude Code e o navegador dos posts).

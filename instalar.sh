@@ -50,7 +50,7 @@ if [ -f "$ACEITE" ]; then ok "Licença de Uso já aceita neste computador"; else
   echo "    - Uso para a SUA agência, em até 2 computadores. Pessoal e intransferível."
   echo "    - Proibido revender, compartilhar, publicar ou passar o acesso a terceiros."
   echo "    - O que você criar com o Projeto Órbita é seu e dos seus clientes."
-  echo "    - Requer assinatura paga do Claude (plano Max recomendado). Sem garantia de resultado comercial."
+  echo "    - Requer assinatura paga do Claude, à parte. Sem garantia de resultado comercial."
   echo "    - Arrependimento em até 7 dias. Com reembolso, o acesso é retirado."
   echo "    Licença completa: https://github.com/$ORG/instalador/blob/main/LICENCA.md"
   read -r -p "    Digite ACEITO para aceitar a Licença de Uso e continuar: " R </dev/tty

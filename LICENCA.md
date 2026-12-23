@@ -56,7 +56,7 @@ Cada serviço de terceiros segue os próprios termos e preços.
 - conta no GitHub;
 - assinatura paga do Claude.
 
-O plano recomendado é o **Claude Max**. Em planos menores, os limites de uso da Anthropic podem interromper trabalhos longos e reduzir a qualidade.
+Os limites de uso do Claude são definidos pela Anthropic, variam conforme a assinatura e podem interromper trabalhos longos.
 
 5.2. Os limites de uso, os preços, as mudanças e a disponibilidade do Claude, do Claude Code, do Obsidian, do GitHub e dos demais serviços de terceiros não são responsabilidade do Licenciante.
 
