@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUM: ${{ github.event.issue.number }}
         run: |
-          gh issue comment "$NUM" -R "$GITHUB_REPOSITORY" --body "Licença liberada. O instalador continua sozinho em até 1 minuto. Bom trabalho com o Projeto Órbita!"
+          gh issue comment "$NUM" -R "$GITHUB_REPOSITORY" --body "Licença liberada. Se a janela do instalador ainda está aberta, ele continua sozinho em até 1 minuto. O instalador espera a liberação por até 4 horas: se você fechou a janela ou esse tempo passou, cole o mesmo comando de novo e a instalação continua de onde parou. Faça isso em até 7 dias, prazo do convite do GitHub. Bom trabalho com o Projeto Órbita!"
           gh issue close "$NUM" -R "$GITHUB_REPOSITORY"
           gh issue lock "$NUM" -R "$GITHUB_REPOSITORY" || true
   remover:
